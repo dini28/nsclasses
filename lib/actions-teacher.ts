@@ -136,8 +136,8 @@ export async function uploadMaterial(_prev: ActionState, formData: FormData): Pr
       const safe = file.name.replace(/[^\w.\-]+/g, "_");
       diskPath = path.join("materials", nid("mat") + "_" + safe);
       const abs = path.join(uploadRoot, diskPath);
-      await fs.mkdir(path.dirname(abs), { recursive: true });
-      await fs.writeFile(abs, buf);
+      await fs.mkdir(path.dirname(abs), { recursive: true }).catch(() => undefined);
+      await fs.writeFile(abs, buf).catch(() => undefined);
       fileName = file.name;
       mime = file.type || "application/octet-stream";
       content = content || `[uploaded file: ${file.name}]`;

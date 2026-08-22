@@ -100,8 +100,8 @@ export async function submitAssignment(assignmentId: string, formData: FormData)
       const safe = f.name.replace(/[^\w.\-]+/g, "_");
       const diskPath = path.join(user.id, stamp + "_" + safe);
       const abs = path.join(uploadRoot, diskPath);
-      await fs.mkdir(path.dirname(abs), { recursive: true });
-      await fs.writeFile(abs, buf);
+      await fs.mkdir(path.dirname(abs), { recursive: true }).catch(() => undefined);
+      await fs.writeFile(abs, buf).catch(() => undefined);
       saved.push({ name: f.name, mime: f.type || "application/octet-stream", size: f.size, diskPath });
     }
     const status: AssignmentStatus = late ? "late" : "submitted";

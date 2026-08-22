@@ -21,16 +21,28 @@ export async function GET(
       return new Response("Not allowed.", { status: 403 });
     }
     if (mat.diskPath) {
-      const abs = path.join(uploadRoot, mat.diskPath);
-      const buf = await fs.readFile(abs);
-      return new Response(buf, {
-        headers: {
-          "Content-Type": mat.mime,
-          "Content-Disposition": `attachment; filename="${mat.fileName}"`,
-        },
-      });
+      try {
+        const abs = path.join(uploadRoot, mat.diskPath);
+        const buf = await fs.readFile(abs);
+        return new Response(buf, {
+          headers: {
+            "Content-Type": mat.mime,
+            "Content-Disposition": `attachment; filename="${mat.fileName}"`,
+          },
+        });
+      } catch {
+        if (mat.body) {
+          return new Response(mat.body, {
+            headers: {
+              "Content-Type": "text/markdown; charset=utf-8",
+              "Content-Disposition": `attachment; filename="${mat.fileName}"`,
+            },
+          });
+        }
+        return new Response("Material content unavailable.", { status: 404 });
+      }
     }
-    return new Response(mat.body, {
+    return new Response(mat.body || "", {
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
         "Content-Disposition": `attachment; filename="${mat.fileName}"`,
@@ -51,13 +63,17 @@ export async function GET(
     if (!allowed) return new Response("Not allowed.", { status: 403 });
     const file = sub.files[Number(fileIdx) || 0];
     if (!file) return new Response("Not found.", { status: 404 });
-    const buf = await fs.readFile(path.join(uploadRoot, file.diskPath));
-    return new Response(buf, {
-      headers: {
-        "Content-Type": file.mime,
-        "Content-Disposition": `attachment; filename="${file.name}"`,
-      },
-    });
+    try {
+      const buf = await fs.readFile(path.join(uploadRoot, file.diskPath));
+      return new Response(buf, {
+        headers: {
+          "Content-Type": file.mime,
+          "Content-Disposition": `attachment; filename="${file.name}"`,
+        },
+      });
+    } catch {
+      return new Response("Uploaded file unavailable.", { status: 404 });
+    }
   }
 
   return new Response("Not found.", { status: 404 });
