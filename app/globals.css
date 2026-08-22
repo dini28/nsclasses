@@ -56,7 +56,9 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --font-sans: var(--font-ibm-sans);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-logo: var(--font-logo);
   --font-mono: var(--font-ibm-mono);
 }
 
@@ -68,7 +70,7 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-ibm-sans), "IBM Plex Sans", sans-serif;
+  font-family: var(--font-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -84,9 +86,17 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading), var(--font-sans), sans-serif;
   text-wrap: balance;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+.font-logo {
+  font-family: var(--font-logo), "Lobster Two", cursive;
 }
 
 .tabular {

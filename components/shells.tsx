@@ -21,6 +21,12 @@ import {
   Student,
   Users,
   X,
+  ArrowRight,
+  EnvelopeSimple,
+  GraduationCap,
+  Info,
+  SignIn,
+  UserCircle,
 } from "@phosphor-icons/react";
 import { Avatar, Button, cn } from "./ui";
 import type { Role } from "@/lib/types";
@@ -29,33 +35,53 @@ import { logoutAction } from "@/lib/actions-auth";
 type Item = { href: string; label: string; icon: typeof House };
 type NavGroup = { label?: string; items: Item[] };
 
-const studentNav: Item[] = [
-  { href: "/student", label: "Home", icon: House },
-  { href: "/student/assignments", label: "Assignments", icon: ClipboardText },
-  { href: "/student/quizzes", label: "Quizzes", icon: Exam },
-  { href: "/student/courses", label: "Courses", icon: Books },
-  { href: "/student/notes", label: "Notes", icon: Notebook },
-  { href: "/student/assistant", label: "Assistant", icon: ChatCircleDots },
-  { href: "/student/attendance", label: "Attendance", icon: CalendarBlank },
-  { href: "/student/progress", label: "Progress", icon: ChartLine },
-  { href: "/student/notifications", label: "Notifications", icon: Bell },
-  { href: "/student/profile", label: "Profile", icon: Gear },
+const studentGroups: NavGroup[] = [
+  {
+    label: "Study Desk",
+    items: [
+      { href: "/student", label: "Overview", icon: House },
+      { href: "/student/assignments", label: "Assignments", icon: ClipboardText },
+      { href: "/student/quizzes", label: "Quizzes", icon: Exam },
+      { href: "/student/courses", label: "My Courses", icon: Books },
+      { href: "/student/notes", label: "Study Notes", icon: Notebook },
+      { href: "/student/assistant", label: "AI Tutor", icon: ChatCircleDots },
+    ],
+  },
+  {
+    label: "Academic Progress",
+    items: [
+      { href: "/student/attendance", label: "Attendance", icon: CalendarBlank },
+      { href: "/student/progress", label: "Performance", icon: ChartLine },
+      { href: "/student/notifications", label: "Notifications", icon: Bell },
+      { href: "/student/profile", label: "My Profile", icon: Gear },
+    ],
+  },
 ];
 
-const teacherNav: Item[] = [
-  { href: "/teacher", label: "Home", icon: House },
-  { href: "/teacher/grading", label: "Grading", icon: Exam },
-  { href: "/teacher/assignments", label: "Assignments", icon: ClipboardText },
-  { href: "/teacher/classes", label: "Courses", icon: ChalkboardTeacher },
-  { href: "/teacher/notes", label: "Notes", icon: Notebook },
-  { href: "/teacher/quizzes", label: "Quizzes", icon: Exam },
-  { href: "/teacher/attendance", label: "Attendance", icon: CalendarBlank },
-  { href: "/teacher/students", label: "Students", icon: Student },
-  { href: "/teacher/announcements", label: "Announcements", icon: Megaphone },
+const teacherGroups: NavGroup[] = [
+  {
+    label: "Faculty Desk",
+    items: [
+      { href: "/teacher", label: "Overview", icon: House },
+      { href: "/teacher/grading", label: "Grading Queue", icon: Exam },
+      { href: "/teacher/assignments", label: "Assignments", icon: ClipboardText },
+      { href: "/teacher/classes", label: "Courses & Batches", icon: ChalkboardTeacher },
+      { href: "/teacher/notes", label: "Course Notes", icon: Notebook },
+      { href: "/teacher/quizzes", label: "Quiz Manager", icon: Exam },
+    ],
+  },
+  {
+    label: "Management",
+    items: [
+      { href: "/teacher/attendance", label: "Attendance Record", icon: CalendarBlank },
+      { href: "/teacher/students", label: "Student Roster", icon: Student },
+      { href: "/teacher/announcements", label: "Announcements", icon: Megaphone },
+    ],
+  },
 ];
 
 const adminGroups: NavGroup[] = [
-  { items: [{ href: "/admin", label: "Home", icon: House }] },
+  { items: [{ href: "/admin", label: "Overview", icon: House }] },
   {
     label: "People",
     items: [
@@ -72,28 +98,30 @@ const adminGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Work",
+    label: "Curriculum & Work",
     items: [
       { href: "/admin/assignments", label: "Assignments", icon: ClipboardText },
       { href: "/admin/submissions", label: "Submissions", icon: Exam },
-      { href: "/admin/notes", label: "Notes", icon: Notebook },
+      { href: "/admin/notes", label: "Notes Bank", icon: Notebook },
       { href: "/admin/quizzes", label: "Quizzes", icon: Books },
-      { href: "/admin/questions", label: "Question bank", icon: ChatCircleDots },
+      { href: "/admin/questions", label: "Question Bank", icon: ChatCircleDots },
       { href: "/admin/attendance", label: "Attendance", icon: CalendarBlank },
       { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
     ],
   },
   {
-    label: "Ops",
+    label: "Institution Ops",
     items: [
-      { href: "/admin/assistant", label: "Assistant settings", icon: Gear },
+      { href: "/admin/assistant", label: "Assistant Config", icon: Gear },
       { href: "/admin/analytics", label: "Analytics", icon: ChartLine },
-      { href: "/admin/content", label: "Public site", icon: Megaphone },
+      { href: "/admin/content", label: "Public Site Content", icon: Megaphone },
       { href: "/admin/settings", label: "Settings", icon: Gear },
     ],
   },
 ];
 
+const studentNav: Item[] = studentGroups.flatMap((g) => g.items);
+const teacherNav: Item[] = teacherGroups.flatMap((g) => g.items);
 const adminNav: Item[] = adminGroups.flatMap((g) => g.items);
 
 export function navFor(role: Role) {
@@ -104,8 +132,8 @@ export function navFor(role: Role) {
 
 function groupsFor(role: Role): NavGroup[] {
   if (role === "admin") return adminGroups;
-  if (role === "teacher") return [{ items: teacherNav }];
-  return [{ items: studentNav }];
+  if (role === "teacher") return teacherGroups;
+  return studentGroups;
 }
 
 export function AppShell({
@@ -126,38 +154,51 @@ export function AppShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const groups = groupsFor(role);
-  const desk = role === "admin" ? "Admin desk" : role === "teacher" ? "Faculty desk" : "Student desk";
+  const deskLabel =
+    role === "admin" ? "Admin Console" : role === "teacher" ? "Faculty Desk" : "Student Desk";
 
   function active(href: string) {
     if (href === "/student" || href === "/teacher" || href === "/admin") return pathname === href;
     return pathname === href || pathname.startsWith(href + "/");
   }
 
-  const nav = (
-    <nav aria-label="Desk" className="flex flex-col gap-4">
+  const renderNav = (
+    <nav aria-label="Desk Navigation" className="flex flex-col gap-5">
       {groups.map((group, gi) => (
         <div key={group.label ?? `g-${gi}`} className="flex flex-col gap-1">
           {group.label ? (
-            <p className="px-3 pt-1 pb-1 text-[0.6875rem] font-medium uppercase tracking-wider text-muted">{group.label}</p>
+            <p className="px-3 pt-1 pb-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted/90">
+              {group.label}
+            </p>
           ) : null}
           {group.items.map((item) => {
             const Icon = item.icon;
             const on = active(item.href);
+            const isNotifications = item.href.endsWith("/notifications");
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 h-10 px-3 rounded-[8px] text-sm",
-                  on ? "bg-primary text-on-primary" : "text-ink hover:bg-surface-2",
+                  "flex items-center gap-3 h-9.5 px-3 rounded-[8px] text-sm font-medium transition-colors",
+                  on
+                    ? "bg-primary text-on-primary shadow-xs"
+                    : "text-ink hover:bg-surface-2/80 hover:text-primary"
                 )}
                 aria-current={on ? "page" : undefined}
               >
-                <Icon size={18} weight={on ? "fill" : "regular"} />
-                <span className="flex-1">{item.label}</span>
-                {item.href.endsWith("/notifications") && unread > 0 ? (
-                  <span className="tabular text-xs font-mono">{unread}</span>
+                <Icon size={18} weight={on ? "fill" : "regular"} className="shrink-0" />
+                <span className="flex-1 truncate">{item.label}</span>
+                {isNotifications && unread > 0 ? (
+                  <span
+                    className={cn(
+                      "tabular text-xs font-mono px-2 py-0.5 rounded-full font-semibold",
+                      on ? "bg-white/20 text-white" : "bg-primary/12 text-primary"
+                    )}
+                  >
+                    {unread}
+                  </span>
                 ) : null}
               </Link>
             );
@@ -168,55 +209,102 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-[100dvh] bg-bg lg:grid lg:grid-cols-[248px_1fr]">
-      <aside className="hidden lg:flex lg:flex-col lg:border-r lg:border-line lg:bg-surface lg:sticky lg:top-0 lg:h-[100dvh]">
-        <div className="px-5 py-5 border-b border-line">
-          <Link href="/" className="font-semibold tracking-tight">
-            {academy}
+    <div className="min-h-[100dvh] bg-bg lg:grid lg:grid-cols-[252px_1fr]">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:border-r lg:border-line lg:bg-surface/70 lg:sticky lg:top-0 lg:h-[100dvh]">
+        {/* Brand Header */}
+        <div className="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
+          <Link href="/" className="inline-flex items-center gap-2.5 group">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-on-primary font-bold text-sm shadow-xs transition-transform group-hover:scale-105 font-logo">
+              {academy.charAt(0) || "N"}
+            </span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-bold text-lg tracking-wide text-ink truncate group-hover:text-primary transition-colors font-logo">
+                {academy}
+              </span>
+              <span className="text-[10px] font-mono text-muted uppercase tracking-wider">
+                {deskLabel}
+              </span>
+            </div>
           </Link>
-          <p className="text-sm text-muted mt-1">{desk}</p>
         </div>
-        <div className="flex-1 overflow-y-auto p-3">{nav}</div>
-        <div className="p-3 border-t border-line flex items-center gap-3">
-          <Avatar name={name} hue={hue} />
+
+        {/* Scrollable Navigation */}
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">{renderNav}</div>
+
+        {/* User Card & Sign Out */}
+        <div className="p-3 border-t border-line bg-surface/40 flex items-center gap-3">
+          <Avatar name={name} hue={hue} size={36} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium truncate">{name}</p>
-            <p className="text-xs text-muted capitalize">{role}</p>
+            <p className="text-sm font-semibold truncate text-ink">{name}</p>
+            <p className="text-xs text-muted capitalize leading-none mt-0.5">{role}</p>
           </div>
           <form action={logoutAction}>
-            <Button variant="ghost" type="submit" aria-label="Sign out" className="px-2">
-              <SignOut size={18} />
+            <Button
+              variant="ghost"
+              type="submit"
+              aria-label="Sign out"
+              className="h-8 w-8 p-0 inline-flex items-center justify-center rounded-md text-muted hover:text-danger hover:bg-danger/10 transition-colors"
+            >
+              <SignOut size={17} />
             </Button>
           </form>
         </div>
       </aside>
 
-      <div className="min-w-0">
-        <header className="lg:hidden sticky top-0 z-20 flex items-center gap-3 h-14 px-4 border-b border-line bg-bg">
-          <button
-            type="button"
-            className="h-10 w-10 inline-flex items-center justify-center rounded-[8px] hover:bg-surface-2"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <X size={20} /> : <List size={20} />}
-            <span className="sr-only">Menu</span>
-          </button>
-          <span className="font-semibold flex-1">{academy}</span>
-          <Avatar name={name} hue={hue} size={32} />
+      {/* Main Column */}
+      <div className="min-w-0 flex flex-col">
+        {/* Mobile Top Header */}
+        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between h-14 px-4 border-b border-line bg-bg/95 backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-line bg-surface text-ink hover:bg-surface-2 transition-colors cursor-pointer"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close menu" : "Open menu"}
+            >
+              {open ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
+            </button>
+            <span className="font-bold text-base truncate font-logo">{academy}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono text-muted uppercase hidden sm:inline">
+              {deskLabel}
+            </span>
+            <Avatar name={name} hue={hue} size={30} />
+          </div>
         </header>
+
+        {/* Mobile Navigation Drawer */}
         {open ? (
-          <div id="mobile-nav" className="lg:hidden border-b border-line bg-surface p-3 max-h-[70dvh] overflow-y-auto">
-            {nav}
-            <form action={logoutAction} className="mt-2">
-              <Button variant="secondary" type="submit" className="w-full">
-                Sign out
-              </Button>
-            </form>
+          <div
+            id="mobile-nav"
+            className="lg:hidden fixed left-0 right-0 top-14 bottom-0 z-40 bg-bg overflow-y-auto border-b border-line p-5 flex flex-col justify-between"
+          >
+            <div className="space-y-4">{renderNav}</div>
+            <div className="mt-8 pt-4 border-t border-line flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Avatar name={name} hue={hue} size={34} />
+                <div>
+                  <p className="text-sm font-semibold text-ink">{name}</p>
+                  <p className="text-xs text-muted capitalize">{role}</p>
+                </div>
+              </div>
+              <form action={logoutAction}>
+                <Button variant="secondary" type="submit" className="h-9 text-xs">
+                  Sign out
+                </Button>
+              </form>
+            </div>
           </div>
         ) : null}
-        <main className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8 max-w-[1200px]">{children}</main>
+
+        {/* Main Dashboard Content Area */}
+        <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
       </div>
     </div>
   );
@@ -225,11 +313,12 @@ export function AppShell({
 export function PublicHeader({ academy, signedIn }: { academy: string; signedIn?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
   const links = [
-    { href: "/", label: "Home" },
-    { href: "/about", label: "About" },
-    { href: "/courses", label: "Courses" },
-    { href: "/contact", label: "Contact" },
+    { href: "/", label: "Home", icon: House },
+    { href: "/about", label: "About", icon: Info },
+    { href: "/courses", label: "Courses", icon: Books },
+    { href: "/contact", label: "Contact", icon: EnvelopeSimple },
   ];
 
   useEffect(() => {
@@ -246,106 +335,180 @@ export function PublicHeader({ academy, signedIn }: { academy: string; signedIn?
     };
   }, [open]);
 
+  const isCurrent = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(href + "/");
+  };
+
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-[1120px] h-16 px-4 sm:px-6 flex items-center gap-6">
-        <Link href="/" className="font-semibold tracking-tight">
-          {academy}
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b border-line/80 bg-bg/95 transition-colors",
+        !open && "backdrop-blur-md"
+      )}
+    >
+      <div className="mx-auto max-w-[1120px] h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
+        {/* Brand Emblem & Name */}
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg px-1 py-1 -ml-1"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-on-primary font-bold text-base shadow-xs transition-transform duration-150 group-hover:scale-105 font-logo">
+            {academy.charAt(0) || "N"}
+          </span>
+          <div className="flex flex-col">
+            <span className="font-bold text-xl sm:text-2xl tracking-wide text-ink group-hover:text-primary transition-colors leading-tight font-logo">
+              {academy}
+            </span>
+            <span className="text-[10px] font-mono tracking-wider text-muted uppercase hidden sm:block leading-tight">
+              Faculty Coaching
+            </span>
+          </div>
         </Link>
-        <nav className="hidden md:flex items-center gap-5 text-sm" aria-label="Primary">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={cn("hover:text-primary", pathname === l.href ? "text-primary font-medium" : "text-ink")}
-            >
-              {l.label}
-            </Link>
-          ))}
+
+        {/* Desktop Navigation Links */}
+        <nav className="hidden md:flex items-center gap-1 bg-surface/60 border border-line/70 p-1 rounded-full text-sm shadow-xs" aria-label="Primary">
+          {links.map((l) => {
+            const active = isCurrent(l.href);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-full text-sm transition-all duration-150 font-medium",
+                  active
+                    ? "bg-primary text-on-primary shadow-xs"
+                    : "text-ink hover:text-primary hover:bg-surface-2/80"
+                )}
+                aria-current={active ? "page" : undefined}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="ml-auto hidden md:flex items-center gap-2">
+
+        {/* Action Controls */}
+        <div className="hidden md:flex items-center gap-2.5">
           {signedIn ? (
-            <Link href={signedIn} className="text-sm font-medium text-primary">
-              Open desk
+            <Link
+              href={signedIn}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-primary/10 hover:bg-primary/15 text-primary text-sm font-medium transition-colors border border-primary/20"
+            >
+              <UserCircle size={17} weight="bold" />
+              <span>Open desk</span>
+              <ArrowRight size={14} />
             </Link>
           ) : (
             <>
-              <Link href="/login" className="text-sm font-medium px-3 h-10 inline-flex items-center">
-                Sign in
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-ink hover:text-primary hover:bg-surface text-sm font-medium transition-colors border border-transparent hover:border-line"
+              >
+                <SignIn size={16} />
+                <span>Sign in</span>
               </Link>
               <Link
                 href="/register"
-                className="h-10 px-4 inline-flex items-center rounded-[8px] bg-primary text-on-primary text-sm font-medium"
+                className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-sm font-medium shadow-xs transition-all active:scale-[0.97]"
               >
-                Apply
+                Apply Now
               </Link>
             </>
           )}
         </div>
+
+        {/* Mobile Menu Trigger Button */}
         <button
           type="button"
-          className="ml-auto md:hidden h-10 w-10 inline-flex items-center justify-center rounded-[8px]"
+          className="md:hidden h-10 w-10 inline-flex items-center justify-center rounded-lg border border-line bg-surface text-ink hover:bg-surface-2 transition-colors cursor-pointer"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="public-mobile-nav"
+          aria-label={open ? "Close menu" : "Open menu"}
         >
-          {open ? <X size={20} /> : <List size={20} />}
-          <span className="sr-only">Menu</span>
+          {open ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
         </button>
       </div>
-      {open ? (
+
+      {/* Mobile Backdrop & Drawer */}
+      {open && (
         <div
           id="public-mobile-nav"
-          className="md:hidden fixed inset-0 top-16 z-30 bg-bg/96 backdrop-blur-sm"
+          className="md:hidden fixed left-0 right-0 top-16 h-[calc(100dvh-4rem)] z-50 bg-bg overflow-y-auto border-t border-line flex flex-col justify-between p-6 shadow-2xl"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu"
+          aria-label="Mobile navigation menu"
         >
-          <div className="mx-auto max-w-[1120px] px-4 py-6 flex flex-col gap-1">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "h-12 flex items-center text-base rounded-[8px] px-3",
-                  pathname === l.href ? "bg-surface text-primary font-medium" : "text-ink",
-                )}
-              >
-                {l.label}
-              </Link>
-            ))}
-            <div className="mt-6 flex flex-col gap-3 border-t border-line pt-6">
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted px-3 pb-1">
+              Menu Navigation
+            </p>
+            {links.map((l) => {
+              const active = isCurrent(l.href);
+              const Icon = l.icon;
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3.5 h-12 rounded-lg px-3.5 text-base transition-colors",
+                    active
+                      ? "bg-primary text-on-primary font-semibold"
+                      : "text-ink hover:bg-surface"
+                  )}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon size={20} weight={active ? "fill" : "regular"} />
+                  <span>{l.label}</span>
+                </Link>
+              );
+            })}
+
+            <div className="mt-6 pt-6 border-t border-line flex flex-col gap-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted px-1">
+                Portal Access
+              </p>
               {signedIn ? (
                 <Link
                   href={signedIn}
                   onClick={() => setOpen(false)}
-                  className="h-10 inline-flex items-center justify-center rounded-[8px] bg-primary text-on-primary text-sm font-medium"
+                  className="h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-on-primary text-sm font-semibold shadow-xs"
                 >
-                  Open desk
+                  <UserCircle size={18} weight="bold" />
+                  <span>Open desk</span>
+                  <ArrowRight size={15} />
                 </Link>
               ) : (
-                <>
+                <div className="grid grid-cols-2 gap-3">
                   <Link
                     href="/login"
                     onClick={() => setOpen(false)}
-                    className="h-10 inline-flex items-center justify-center rounded-[8px] border border-line text-sm font-medium"
+                    className="h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-surface text-ink text-sm font-semibold hover:bg-surface-2"
                   >
-                    Sign in
+                    <SignIn size={17} />
+                    <span>Sign in</span>
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setOpen(false)}
-                    className="h-10 inline-flex items-center justify-center rounded-[8px] bg-primary text-on-primary text-sm font-medium"
+                    className="h-11 inline-flex items-center justify-center rounded-lg bg-primary text-on-primary text-sm font-semibold shadow-xs hover:bg-primary-hover"
                   >
-                    Apply
+                    Apply Now
                   </Link>
-                </>
+                </div>
               )}
             </div>
           </div>
+
+          {/* Quick info snippet in mobile drawer */}
+          <div className="mt-8 pt-6 border-t border-line/60 text-xs text-muted space-y-1">
+            <p className="font-semibold text-ink">{academy}</p>
+            <p>Faculty Desk Coaching & Academic Foundation</p>
+          </div>
         </div>
-      ) : null}
+      )}
     </header>
   );
 }
