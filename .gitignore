@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local academy data
+/data/store.json
+/data/*.tmp
+/data/uploads/**
+!/data/uploads/.gitkeep
